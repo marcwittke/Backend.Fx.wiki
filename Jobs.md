@@ -1,0 +1,3 @@
+A job is a recurring piece of work, often triggered by an integration event or a schedule. The challenge is, to let the job run wrapped by all the application framework similar to a web request for example. Backend.Fx provides a basic abstraction that enables your favorite dependency injection framework to intercept the job execution with decorators, resulting in a similar pipeline like the ASP.Net Core request pipeline configuration using middlewares.
+
+To see how to integrate it with FluentScheduler see: https://github.com/fluentscheduler/FluentScheduler/issues/71#issuecomment-415925830
