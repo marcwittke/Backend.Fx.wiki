@@ -16,7 +16,7 @@ Logger.Fatal(caughtException, "What the ...? I am dying!");
 ```
 
 ## DOs an DON'Ts
-- CONSIDER logging at least one info per method.
+- CONSIDER logging at least one info per (public) method.
 - DO Log every swallowed exception
 - DON'T log private or even secure data. Logging Id values is okay, while logging a birth date is not. Logging a password kills a kitten. 😢 
 - CONSIDER to log an exception you are throwing. If you decide to do so, DO log the exception with a low severity, since it will be caught and logged by higher levels. The ```ILogger```interface provides a convenient method:
