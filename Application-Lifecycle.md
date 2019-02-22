@@ -20,9 +20,10 @@ You simply boot the application by calling the `Boot()` method. This will trigge
 
 - The `async` virtual method `OnBoot` is being called. Provide an implementation that ensures whatever is externally required by your application
   - In case of a `BackendFxDbApplication` this method is already implemented:
+    - The `async` virtual method `OnDatabaseBoot()` is being called. This marks an optional extension point to do something before the database is used.
     - `WaitForDatabase()` is called. Implement a busy wait for a dependent database system according to your needs. This comes handy, when you are using `docker-compose` and your database container is not guaranteed to be ready before your application start.
     - `DatabaseBootstrapper.EnsureDatabaseExistence()` is called. The implementation is expected to ensure the existence of a database containing the schema required by your application to work
-    - The `async` virtual method `OnDatabaseBoot()` is being called. Provide an implementation that ensures whatever is externally required by your application
+    - The `async` virtual method `OnDatabaseBooted()` is being called. Provide an implementation that ensures whatever is externally required by your application
 - the composition root is verified. Note that in case of Simple Injector this marks the switch from _construction_ of the container to _usage_ of the container.
 - data generation for each tenant starts. According to the flag `IsDemo` of a tenant, all `IProductiveDataGenerator`s and `IDemoDataGenerator`s are called in the specified priority. All implementations are expected to be idempotent, so that running them repeatedly does no harm. On the other hand you can put business logic related migration code into data generators, because they run on every startup.
 - the `TenantManager.TenantCreated` event is observed. Creation of a tenant will result in an asynchronous seeding in the background from now on.
