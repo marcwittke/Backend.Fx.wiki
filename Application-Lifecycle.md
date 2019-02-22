@@ -1,5 +1,5 @@
 ## Assumptions
-You have a custom application class, that derives either from `BackendFxApplication` or more specifically from `BackendFxDbApplication`. The latter implies, that there is a kind of database managed by the application itself.
+You have a custom application class, that derives either from `BackendFxApplication` or more specifically from `BackendFxDbApplication`. The latter implies, that there is a kind of database managed by the application itself. The instance of this class is considered as application wide singleton.
 
 ## Application Creation
 First of all, you have to create an instance of your custom application class. There are some dependencies, that are considered as application wide singletons by design:
