@@ -2,7 +2,7 @@
 You have a custom application class, that derives either from `BackendFxApplication` or more specifically from `BackendFxDbApplication`. The latter implies, that there is a kind of database managed by the application itself. The instance of this class is considered as application wide singleton.
 
 ## Application Creation
-First of all, you have to create an instance of your custom application class. There are some dependencies, that are considered as application wide singletons by design:
+First of all, you have to create the singleton instance of your custom application class. There are some dependencies, that are considered as application wide singletons by design:
 
 - a `ICompositionRoot`: The starting point for the application to create an injected object graph. You can read more about it in [Mark Seemann's excellent article](http://blog.ploeh.dk/2011/07/28/CompositionRoot/). In the package `Backend.Fx.SimpleInjectorDependencyInjection` you will find a useful `SimpleInjectorCompositionRoot`. However, you are free to bring your own dependency injection framework.
 
