@@ -27,6 +27,7 @@ You simply boot the application by calling the `Boot()` method. This will trigge
 - the composition root is verified. Note that in case of Simple Injector this marks the switch from _construction_ of the container to _usage_ of the container.
 - data generation for each tenant starts. According to the flag `IsDemo` of a tenant, all `IProductiveDataGenerator`s and `IDemoDataGenerator`s are called in the specified priority. All implementations are expected to be idempotent, so that running them repeatedly does no harm. On the other hand you can put business logic related migration code into data generators, because they run on every startup.
 - the `TenantManager.TenantCreated` event is observed. Creation of a tenant will result in an asynchronous seeding in the background from now on.
+- The `async` virtual method `OnBooted` is being called. Your extension point to do something after booting the application.
 - an internal `ManalResetEvent` is set. Other threads that has been queued to wait for this event by calling `WaitForBoot(int timeoutMilliSeconds = int.MaxValue)` are now allowed to proceed. 
 
 ## Disposing
