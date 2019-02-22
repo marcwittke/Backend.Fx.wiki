@@ -4,12 +4,25 @@ You have a custom application class, that derives either from `BackendFxApplicat
 ## Application Creation
 First of all, you have to create an instance of your custom application class. There are some dependencies, that are considered as application wide singletons by design:
 
-1. a `ICompositionRoot`: The starting point for the application to create an injected object graph. You can read more about it in [Marc Seemans excellent article](http://blog.ploeh.dk/2011/07/28/CompositionRoot/). In the package `Backend.Fx.SimpleInjectorDependencyInjection` you will find a useful `SimpleInjectorCompositionRoot`. However, you are free to bring your own dependency injection framework.
+- a `ICompositionRoot`: The starting point for the application to create an injected object graph. You can read more about it in [Marc Seemans excellent article](http://blog.ploeh.dk/2011/07/28/CompositionRoot/). In the package `Backend.Fx.SimpleInjectorDependencyInjection` you will find a useful `SimpleInjectorCompositionRoot`. However, you are free to bring your own dependency injection framework.
 
-2. a `IScopeManager`: Also very related to dependency injection, the instance that takes care of opening and closing scopes, that define the lifetime of injected object graphs. The already mentioned `SimpleInjectorCompositionRoot` implements this interface, too.
+- a `IScopeManager`: Also very related to dependency injection, the instance that takes care of opening and closing scopes, that define the lifetime of injected object graphs. The already mentioned `SimpleInjectorCompositionRoot` implements this interface, too.
 
-3. a `ITenantManager`: The tenant manager is used to run data generators on every application start, and also allows tenant creation and initialization.
+- a `ITenantManager`: The tenant manager is used to run data generators on every application start, and also allows tenant creation and initialization.
 
-4. a `IDatabaseBootstrapper` (applies to `BackendFxDbApplication` only): as the name says, the responability of this instance is to create and/or migrate the owned database on application start.
+- a `IDatabaseBootstrapper` (applies to `BackendFxDbApplication` only): as the name says, the responability of this instance is to create and/or migrate the owned database on application start.
 
 > Don't use the composition root in your `ITenantManager` or `IDatabaseBootstrapper`. Follow the principle "separate use from construction", well imaginated as "You don't build and use a hotel at the same time".
+
+## Application Boot
+You simply boot the application by calling the `Boot()` method. This will trigger the following actions:
+
+- The `async` virtual method `OnBoot` is being called. Provide an implementation that ensures whatever is externally required by your application
+  - In case of a `BackendFxDbApplication` this method is already implemented:
+    - `WaitForDatabase()` is called. Implement a busy wait for a dependent database system according to your needs. This comes handy, when you are using `docker-compose` and your database container is not guaranteed to be ready before your application start.
+    - `DatabaseBootstrapper.EnsureDatabaseExistence()` is called. The implementation is expected to ensure the existence of a database containing the schema required by your application to work
+    - The `async` virtual method `OnDatabaseBoot()` is being called. Provide an implementation that ensures whatever is externally required by your application
+- the composition root is verified. Note that in case of Simple Injector this marks the switch from _construction_ of the container to _usage_ of the container.
+- data generation for each tenant starts. According to the flag `IsDemo` of a tenant, all `IProductiveDataGenerator`s and `IDemoDataGenerator`s are called in the specified priority. All implementations are expected to be idempotent, so that running them repeatedly does no harm. On the other hand you can put business logic related migration code into data generators, because they run on every startup.
+- the `TenantManager.TenantCreated` event is observed. Creation of a tenant will result in an asynchronous seeding in the background from now on.
+- an internal `ManalResetEvent` is set. Other threads that has been queued to wait for this event by calling `WaitForBoot(int timeoutMilliSeconds = int.MaxValue)` are now allowed to proceed. 
