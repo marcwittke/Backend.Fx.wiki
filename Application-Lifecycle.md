@@ -7,6 +7,7 @@ First of all, you have to create an instance of your custom application class. T
 - a `ICompositionRoot`: The starting point for the application to create an injected object graph. You can read more about it in [Marc Seemans excellent article](http://blog.ploeh.dk/2011/07/28/CompositionRoot/). In the package `Backend.Fx.SimpleInjectorDependencyInjection` you will find a useful `SimpleInjectorCompositionRoot`. However, you are free to bring your own dependency injection framework.
 
 - a `IScopeManager`: Also very related to dependency injection, the instance that takes care of opening and closing scopes, that define the lifetime of injected object graphs. The already mentioned `SimpleInjectorCompositionRoot` implements this interface, too.
+  - it is notable, that the `IJobEngine` uses this instance to run jobs in separate scopes.
 
 - a `ITenantManager`: The tenant manager is used to run data generators on every application start, and also allows tenant creation and initialization.
 
@@ -26,3 +27,11 @@ You simply boot the application by calling the `Boot()` method. This will trigge
 - data generation for each tenant starts. According to the flag `IsDemo` of a tenant, all `IProductiveDataGenerator`s and `IDemoDataGenerator`s are called in the specified priority. All implementations are expected to be idempotent, so that running them repeatedly does no harm. On the other hand you can put business logic related migration code into data generators, because they run on every startup.
 - the `TenantManager.TenantCreated` event is observed. Creation of a tenant will result in an asynchronous seeding in the background from now on.
 - an internal `ManalResetEvent` is set. Other threads that has been queued to wait for this event by calling `WaitForBoot(int timeoutMilliSeconds = int.MaxValue)` are now allowed to proceed. 
+
+## Disposing
+When the custom application class instance is disposed, all disposable instances are disposed as well:
+- the `ICompositionRoot`. This will result in disposal of all singleton instances created by the composition root itself. 
+- the `ITenantManager`
+- the `IDatabaseBootstrapper`  (in case of `BackendFxDbApplication`)
+
+You are encouraged to implement `Dispose(bool disposing)` in your custom application class, if there are more instances that require a clean shutdown.
