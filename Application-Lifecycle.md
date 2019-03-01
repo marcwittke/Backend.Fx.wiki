@@ -10,8 +10,6 @@ First of all, you have to create the singleton instance of your custom applicati
 
 - a `IDatabaseBootstrapper` (applies to `BackendFxDbApplication` only): as the name says, the responability of this instance is to create and/or migrate the owned database on application start.
 
-> Don't use the composition root in your `ITenantManager` or `IDatabaseBootstrapper`. Follow the principle "separate use from construction", well imaginated as "You don't build and use a hotel at the same time".
-
 ## Application Boot
 You simply boot the application by calling the `Boot()` method. This will trigger the following actions:
 
@@ -34,3 +32,13 @@ When the custom application class instance is disposed, all disposable instances
 - the `IDatabaseBootstrapper`  (in case of `BackendFxDbApplication`)
 
 You are encouraged to implement `Dispose(bool disposing)` in your custom application class, if there are more instances that require a clean shutdown.
+
+## Some words regarding your application's Composition Root
+As general rule, your application logic should never depend on the composition root. By doing so, you'd create classes that are shamelessly lying about their dependencies. You might have heard of the _Service Locator Anti Pattern_.
+
+> Also don't use the composition root in your `ITenantManager` or `IDatabaseBootstrapper`. Follow the principle "separate use from construction", well imagined as "You don't build and use a hotel at the same time".
+
+The only acceptable components allowed to use the composition root are as follows:
+- OLTP entry points, e.g. a middleware in case of ASP.Net Core or a command handler.
+- Background jobs, please see `IJobEngine`
+- handling of integration events, technically the same thing like a background job.
