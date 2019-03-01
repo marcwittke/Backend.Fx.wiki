@@ -6,9 +6,6 @@ First of all, you have to create the singleton instance of your custom applicati
 
 - a `ICompositionRoot`: The starting point for the application to create an injected object graph. You can read more about it in [Mark Seemann's excellent article](http://blog.ploeh.dk/2011/07/28/CompositionRoot/). In the package `Backend.Fx.SimpleInjectorDependencyInjection` you will find a useful `SimpleInjectorCompositionRoot`. However, you are free to bring your own dependency injection framework.
 
-- a `IScopeManager`: Also very related to dependency injection, the instance that takes care of opening and closing scopes, that define the lifetime of injected object graphs. The already mentioned `SimpleInjectorCompositionRoot` implements this interface, too.
-  - it is notable, that the `IJobEngine` uses this instance to run jobs in separate scopes.
-
 - a `ITenantManager`: The tenant manager is used to run data generators on every application start, and also allows tenant creation and initialization.
 
 - a `IDatabaseBootstrapper` (applies to `BackendFxDbApplication` only): as the name says, the responability of this instance is to create and/or migrate the owned database on application start.
