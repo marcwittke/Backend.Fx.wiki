@@ -1,4 +1,3 @@
-# Optional Feature: Authorization
 The feature "Authorization" obligates you the implementation of an `IAuthorizationPolicy<TAggregateRoot>` for every `IAggregateRoot` type in your assemblies. Instances of these policy classes are applied to the repositories, so that on every read or write operation on it, the policy is automatically enforced. 
 
 Denied reads won't fail but just make the aggregate appear invisible, while a denied write throws a `ForbiddenException`.
